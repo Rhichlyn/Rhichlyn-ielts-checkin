@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="雅思打卡">
+<meta name="theme-color" content="#257de0">
+<title>雅思打卡 · 目标 7.5+</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f6f7f9; --surface:#ffffff; --ink:#191919; --ink2:#666666;
+  --line:#e7e7e7; --line2:#c2c2c2;
+  --accent:#257de0; --accent-soft:#e8f1fc;
+  --good:#0aac23; --good-soft:#e6f6e8; --good-text:#006c10;
+  --danger:#dc3c3d; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --bg:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c;
+    --line:#303030; --line2:#474747;
+    --accent:#338ced; --accent-soft:#152a44;
+    --good:#0aac23; --good-soft:#122b15; --good-text:#53c556;
+    --danger:#eb6263;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.5}
+.app{max-width:880px;margin:0 auto;padding:18px 16px calc(80px + env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.title{font-size:22px;font-weight:700;letter-spacing:.2px}
+.subtitle{font-size:13px;color:var(--ink2);margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat-val{font-size:22px;font-weight:700;line-height:1.2}
+.stat-val small{font-size:12px;font-weight:500;color:var(--ink2)}
+.stat-label{font-size:12px;color:var(--ink2);margin-top:2px}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:8px 0 10px;margin-bottom:6px}
+.tab-btn{flex:none;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);font:inherit;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.tab-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.panel{display:none}
+.panel.active{display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 10px;font-weight:650}
+.card h2 .hint{font-weight:400;font-size:12.5px;color:var(--ink2);margin-left:6px}
+.plan-card{border-left:4px solid var(--accent)}
+.plan-main{font-size:16px;font-weight:650}
+.plan-note{font-size:13px;color:var(--ink2);margin-top:3px}
+.progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.progress>i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .2s}
+.progress.good>i{background:var(--good)}
+.progress-row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink2)}
+.task{display:flex;gap:12px;align-items:flex-start;padding:11px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.task:last-child{border-bottom:none}
+.task input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent);flex:none;cursor:pointer}
+.task-label{font-size:14.5px;font-weight:550}
+.task-sub{font-size:12.5px;color:var(--ink2);margin-top:2px;line-height:1.45}
+.task.checked .task-label{color:var(--ink2);text-decoration:line-through}
+textarea{width:100%;min-height:86px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;resize:vertical;line-height:1.55}
+textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+.book-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.book-row:last-child{border-bottom:none}
+.book-name{width:52px;font-weight:650;font-size:14.5px;flex:none}
+.book-bar{flex:1;min-width:40px}
+.book-pct{font-size:11.5px;color:var(--ink2);margin-top:3px}
+.chips{display:flex;gap:6px;flex:none}
+.chip{width:60px;padding:6px 4px;border-radius:10px;border:1.5px dashed var(--line2);background:transparent;color:var(--ink2);display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;font:inherit;line-height:1.25}
+.chip .chip-t{font-size:13px;font-weight:650}
+.chip .chip-d{font-size:10px;opacity:.85;white-space:nowrap}
+.chip.done{border-style:solid;border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
+.chip.reviewed{border-style:solid;border-color:var(--good);background:var(--good-soft);color:var(--ink)}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--ink2);flex-wrap:wrap;margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1.5px solid var(--line2)}
+.legend .l-done::before{border:1.5px solid var(--accent);background:var(--accent-soft)}
+.legend .l-rev::before{border:1.5px solid var(--good);background:var(--good-soft)}
+.day-head{font-weight:650;font-size:14px;margin:14px 0 4px}
+.day-head:first-child{margin-top:0}
+.week-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.week-title{font-weight:650;font-size:14.5px}
+.week-now{font-size:11.5px;color:#fff;background:var(--accent);padding:1px 8px;border-radius:99px;margin-left:6px}
+.week-range{font-size:12.5px;color:var(--ink2)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.btn{padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.btn:hover{border-color:var(--line2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+.btn.round{width:44px;height:44px;padding:0;font-size:20px;font-weight:600;border-radius:12px}
+input[type=date],input[type=number]{padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:16px}
+input[type=number]{width:90px}
+.chapter-num{font-size:26px;font-weight:700;line-height:1}
+.muted{font-size:12.5px;color:var(--ink2);line-height:1.6}
+.empty{color:var(--ink2);font-size:13.5px;padding:8px 0}
+.read-stats{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:4px}
+.read-stats b{font-size:20px}
+.read-stats span{font-size:12.5px;color:var(--ink2)}
+@media (max-width:640px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .book-bar{display:none}
+  .book-row{justify-content:space-between}
+  .chips{gap:5px}
+  .chip{width:56px}
+  textarea{font-size:16px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div>
+      <div class="title">雅思打卡 · 目标 7.5+</div>
+      <div class="subtitle" id="today-date">—</div>
+    </div>
+    <div class="subtitle" id="exam-hint"></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-val" id="st-days">—</div><div class="stat-label">距考试（天）</div></div>
+    <div class="stat"><div class="stat-val" id="st-streak">—</div><div class="stat-label">连续打卡（天）</div></div>
+    <div class="stat"><div class="stat-val" id="st-today">—</div><div class="stat-label">今日完成</div></div>
+    <div class="stat"><div class="stat-val" id="st-papers">—</div><div class="stat-label">真题已复盘（套）</div></div>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="today">今日</button>
+    <button class="tab-btn" data-tab="papers">真题进度</button>
+    <button class="tab-btn" data-tab="reading">阅读</button>
+    <button class="tab-btn" data-tab="recent">近期事项</button>
+    <button class="tab-btn" data-tab="weekly">周复盘</button>
+    <button class="tab-btn" data-tab="settings">设置</button>
+  </nav>
+
+  <main>
+    <section class="panel active" id="panel-today">
+      <div class="card plan-card" id="plan-card"></div>
+      <div class="card">
+        <h2>今日任务<span class="hint" id="task-hint"></span></h2>
+        <div class="progress" id="today-progress"><i style="width:0%"></i></div>
+        <div class="progress-row"><span id="today-pct">0%</span><span>全部勾完算一天完成</span></div>
+        <div id="task-list"></div>
+      </div>
+      <div class="card" id="recent-today-card" style="display:none">
+        <h2>📌 今日近期事项</h2>
+        <div id="recent-today-list"></div>
+      </div>
+      <div class="card">
+        <h2>今日笔记<span class="hint">分数 / 卡顿 / 想法，随手记</span></h2>
+        <textarea id="today-notes" placeholder="例：剑12 T1 听力 7.0 阅读 7.5；听力错在拼写 2 个；阅读匹配题超时 5 min…"></textarea>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-papers">
+      <div class="card">
+        <h2>剑桥真题进度<span class="hint">点一下切换：未做 → 已做 → 已复盘</span></h2>
+        <div id="book-list"></div>
+        <div class="legend">
+          <span>未做</span><span class="l-done">已做</span><span class="l-rev">已复盘</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>必做说明</h2>
+        <div class="muted">
+          A 级核心：剑15–剑19 全部 · B 级基础：剑12–剑14 全部 + 剑11 T1 摸底 · C 级机动：剑11 T2–T4、剑18 T3–T4、剑19 T2–T4、剑20 全部（标「机动 / 备用」，考试延期时接上）。
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-reading">
+      <div class="card">
+        <h2>📖 The Happiness Trap（英文原版）</h2>
+        <div class="read-stats">
+          <div><b id="rd-days">0</b> <span>累计阅读天数</span></div>
+          <div><b id="rd-chapter">0</b> <span>当前读到第几章</span></div>
+        </div>
+        <div class="progress good" id="rd-progress"><i style="width:0%"></i></div>
+        <div class="progress-row"><span id="rd-pct">—</span><span id="rd-total-label">总章数未设置</span></div>
+        <div class="row">
+          <button class="btn round" id="rd-minus" title="减一章">−</button>
+          <button class="btn primary" id="rd-plus">读完一章 +1</button>
+          <span class="muted">总章数</span>
+          <input type="number" id="rd-total" min="0" max="200" step="1" placeholder="例 42">
+        </div>
+        <div class="muted" style="margin-top:8px">按你手上版本的目录填总章数，进度条会自动算。每天睡前读 25–30 min，读完一章点「+1」。</div>
+      </div>
+      <div class="card">
+        <h2>读书笔记<span class="hint">每章 1 句话 + 生词 / 练习感受</span></h2>
+        <textarea id="rd-notes" style="min-height:140px" placeholder="例：&#10;Ch.1 本章一句话：…&#10;Ch.2 本章一句话：…&#10;生词：…"></textarea>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-recent">
+      <div class="card">
+        <h2>近期事项 · 2026.12.25 – 12.30</h2>
+        <div id="recent-list"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-weekly">
+      <div class="card">
+        <h2>每周复盘<span class="hint">周日 15 min 填完</span></h2>
+        <div id="week-list"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-settings">
+      <div class="card">
+        <h2>当前存储方式</h2>
+        <div id="storage-mode" class="muted">检测中…</div>
+      </div>
+      <div class="card">
+        <h2>☁️ 云同步（GitHub Gist）<span class="hint">手机在外面也能和电脑同步同一份数据</span></h2>
+        <div id="cloud-status" class="muted" style="margin-bottom:8px">未开启：数据只存在本设备。</div>
+        <input type="password" id="gh-token" placeholder="粘贴 GitHub Token（需要 gist 权限）" autocomplete="off" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:15px">
+        <input type="text" id="gh-gistid" placeholder="Gist ID（只在「连接已有备份」时填）" autocomplete="off" style="width:100%;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:15px">
+        <div class="row">
+          <button class="btn primary" id="btn-cloud-create">保存 Token 并创建云端备份</button>
+          <button class="btn" id="btn-cloud-connect">连接已有备份</button>
+          <button class="btn" id="btn-cloud-sync">立即同步</button>
+          <button class="btn danger" id="btn-cloud-off">关闭云同步</button>
+        </div>
+        <div class="muted" style="margin-top:8px">
+          <b>怎么生成 Token：</b>GitHub 右上头像 → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token (classic) → 只勾选 <b>gist</b> → 生成后复制（ghp_ 开头）。<br>
+          <b>用法：</b>① 电脑上粘贴 Token → 点「保存 Token 并创建云端备份」，会显示一串 Gist ID；② 手机上粘贴同一个 Token + 那串 Gist ID → 点「连接已有备份」。Token 只存在各自设备的浏览器里，不会写进网页代码，也不会进公开仓库。<br>
+          数据放在你自己的 GitHub 私密 Gist 里；两台设备以最后一次保存为准（尽量别同一时间两边都改）。
+        </div>
+      </div>
+      <div class="card">
+        <h2>考试日期</h2>
+        <div class="row">
+          <input type="date" id="exam-date">
+          <button class="btn primary" id="btn-save-exam">保存</button>
+        </div>
+        <div class="muted" style="margin-top:8px">默认按 2027-02-06 排期。报名后改了日期，倒计时会立刻更新；真题排期表（05 文件）我可以帮你一起改。</div>
+      </div>
+      <div class="card">
+        <h2>数据备份</h2>
+        <div class="row">
+          <button class="btn" id="btn-export">导出备份 (JSON)</button>
+          <label class="btn" style="display:inline-block">导入备份<input type="file" id="file-import" accept="application/json" style="display:none"></label>
+          <button class="btn danger" id="btn-reset">清空所有记录</button>
+        </div>
+        <div class="muted" style="margin-top:8px">「服务器同步」模式下数据存在电脑 E:\PLANS\data\state.json，PC 和手机是同一份；「本机浏览器」模式下只存在当前浏览器（localStorage）。换浏览器、换电脑、清理数据前，先导出备份。</div>
+      </div>
+      <div class="card">
+        <h2>📱 iPhone 使用</h2>
+        <div class="muted">
+          <b>方式一 · 在线（推荐，出门也能用）</b><br>
+          1. 把页面托管到 GitHub Pages 后的地址（形如 https://你的用户名.github.io/ielts-checkin/ ）；<br>
+          2. iPhone 用 Safari 打开 → 底部「分享」→「添加到主屏幕」；<br>
+          3. 在上方「云同步」里粘贴 Token + Gist ID，手机和电脑就同步同一份数据。<br><br>
+          <b>方式二 · 家里局域网（不用托管）</b><br>
+          1. 电脑双击 <b>E:\PLANS\启动打卡服务.bat</b>（窗口别关），会显示一个 http://192.168.x.x:8765 地址；<br>
+          2. iPhone 连同一个 Wi-Fi，Safari 打开这个地址 → 添加到主屏幕。
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var STORE_KEY = 'ielts-checkin-v1';
+  var DEFAULT_EXAM = '2027-02-06';
+  var WEEKDAYS = ['周日','周一','周二','周三','周四','周五','周六'];
+  var SERVER_MODE = location.protocol === 'http:' || location.protocol === 'https:';
+
+  // ---------- date helpers ----------
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function fmt(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function parseDate(s){ var p = s.split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); }
+  function addDays(d,n){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()+n); }
+  function todayStr(){ return fmt(new Date()); }
+
+  // ---------- state ----------
+  function blank(){
+    return { examDate: DEFAULT_EXAM, updatedAt: 0, tasks:{}, notes:{}, papers:{}, weekly:{}, recent:{},
+             reading:{ total:0, chapter:0, notes:'' } };
+  }
+  function mergeBlank(s){
+    var b = blank();
+    if(typeof s !== 'object' || s === null) return b;
+    for(var k in b){
+      if(!(k in s)) continue;
+      if(k === 'reading' && typeof s.reading === 'object' && s.reading !== null){
+        b.reading = { total: s.reading.total || 0, chapter: s.reading.chapter || 0, notes: s.reading.notes || '' };
+      }else{
+        b[k] = s[k];
+      }
+    }
+    return b;
+  }
+  function load(){
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      if(raw){ return mergeBlank(JSON.parse(raw)); }
+    }catch(e){}
+    return blank();
+  }
+  var state = load();
+
+  // ---------- save / sync ----------
+  var syncTimer = null;
+  var serverReady = false;
+  function scheduleSync(){
+    if(!SERVER_MODE) return;
+    if(!serverReady) return; // 等初始拉取完成，避免把旧数据覆盖服务器
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(function(){
+      fetch('/api/state', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(state)}).catch(function(){});
+    }, 350);
+  }
+  function save(){
+    state.updatedAt = Date.now();
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+    scheduleSync();
+    scheduleGistPush();
+  }
+  function initServer(){
+    var modeEl = document.getElementById('storage-mode');
+    if(!SERVER_MODE){
+      modeEl.textContent = '💻 本机浏览器（localStorage）—— 数据只在这个浏览器里。想让手机也用：用「启动打卡服务.bat」开本地同步，或把页面托管到 GitHub Pages 后开启下面的「云同步」。';
+      return;
+    }
+    modeEl.textContent = '📡 正在检测是否有本地同步服务器…';
+    fetch('/api/state').then(function(r){ if(!r.ok) throw new Error('no server'); return r.json(); }).then(function(data){
+      serverReady = true;
+      if(data && typeof data === 'object' && Object.keys(data).length){
+        state = mergeBlank(data);
+        try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+        renderAll();
+        document.getElementById('exam-date').value = state.examDate;
+        document.getElementById('rd-total').value = state.reading.total || '';
+      }
+      modeEl.textContent = '📡 本地服务器同步 —— 数据存在电脑 E:\\PLANS\\data\\state.json，同一个 Wi-Fi 下的 PC 和手机共用同一份。';
+    }).catch(function(){
+      modeEl.textContent = '💻 本机浏览器存储（当前页面没有检测到本地服务器）—— 在手机上想和电脑同步，开启下面的「云同步」即可。';
+    });
+  }
+
+  // ---------- 排期表（与 05_真题排期日历.md 一致） ----------
+  var SCHEDULE = {
+    '2026-12-25': {book:'剑11', test:1, part:'听力摸底', note:'只做听力，严格计时 40 min，对答案记分'},
+    '2026-12-27': {book:'剑11', test:1, part:'阅读摸底', note:'只做阅读，严格计时 60 min，对答案记分'},
+    '2026-12-28': {book:'剑12', test:1},
+    '2026-12-29': {book:'剑12', test:2, note:'周二：听力 + 阅读连做 100 min'},
+    '2026-12-30': {book:'剑12', test:3},
+    '2026-12-31': {book:'剑12', test:4, note:'周四：L+R 连做（如跨年出行可顺延）'},
+    '2027-01-01': {book:'剑13', test:1, note:'元旦；如出行可挪到 1.3 补'},
+    '2027-01-04': {book:'剑13', test:2},
+    '2027-01-05': {book:'剑13', test:3, note:'周二：L+R 连做'},
+    '2027-01-06': {book:'剑13', test:4},
+    '2027-01-07': {book:'剑14', test:1, note:'周四：L+R 连做'},
+    '2027-01-08': {book:'剑14', test:2},
+    '2027-01-11': {book:'剑14', test:3},
+    '2027-01-12': {book:'剑14', test:4, note:'周二：L+R 连做'},
+    '2027-01-13': {book:'剑15', test:1},
+    '2027-01-14': {book:'剑15', test:2, note:'周四：L+R 连做'},
+    '2027-01-15': {book:'剑15', test:3},
+    '2027-01-18': {book:'剑15', test:4},
+    '2027-01-19': {book:'剑16', test:1, note:'周二：L+R 连做'},
+    '2027-01-20': {book:'剑16', test:2},
+    '2027-01-21': {book:'剑16', test:3, note:'周四：L+R 连做'},
+    '2027-01-22': {book:'剑16', test:4},
+    '2027-01-25': {book:'剑17', test:1},
+    '2027-01-26': {book:'剑17', test:2, note:'周二：L+R 连做'},
+    '2027-01-27': {book:'剑17', test:3},
+    '2027-01-28': {book:'剑17', test:4, note:'周四：L+R 连做'},
+    '2027-01-29': {book:'剑18', test:1, note:'第一次全真模考：9:00 开始，L+R 连做 100 min，当天不复盘'},
+    '2027-02-01': {book:'剑19', test:1, note:'全真模考：9:00 开始，当天不复盘'},
+    '2027-02-02': {text:'精复盘日 · 无新套题', note:'复盘 2.1 模考 + 口语 + 写作'},
+    '2027-02-03': {book:'剑18', test:2, note:'最后一次全真模考：9:00 开始，当天不复盘'},
+    '2027-02-04': {text:'精复盘 + 口语全真模拟 + 写作限时', note:'复盘 2.3 模考；写作 Task1+Task2 一次 60 min'},
+    '2027-02-05': {text:'考前保温 · 不做新题', note:'口语高频题 / 写作回看错误档案 / 阅读同义替换本；17:00 后不碰题，早睡'},
+    '2027-02-06': {text:'🎯 考试日', note:'带身份证/护照 + 准考证，提前到场，考完就放松'}
+  };
+
+  // ---------- 任务模板 ----------
+  var SPEAK = {id:'speak', label:'口语训练 30 min（ChatGPT 陪练 + 录音）', sub:'Part 1 两个话题 → Part 2 一张卡（1 min 准备 + 2 min 说）→ Part 3 追问 2–3 个'};
+  var SPEAK_REVIEW = {id:'speak-review', label:'口语当日复盘 15 min', sub:'回听：记 3 个卡顿/错误 + 3 个好表达；挑最差 1 题重录 1 遍'};
+  var SPEAK_SUMMARY = {id:'speak-summary', label:'口语总结发 Claude 复盘（一段话）', sub:'① 今天练了什么题 ② ChatGPT 指出的主要问题 ③ 自己回听最卡的 1–2 处'};
+  var READ_BOOK = {id:'read-book', label:'读书 · The Happiness Trap 原版 25–30 min', sub:'睡前读；读完一章在「阅读」页点 +1，并用 1 句话记要点；只划 3 个生词'};
+  var VOCAB = {id:'vocab', label:'词汇 15 min（碎片时间）', sub:'王陆语料库拼写 / 同义替换卡'};
+
+  var SATURDAY_TASKS = [
+    {id:'sp-week', label:'口语周复盘 45 min', sub:'重录本周最差的 2 张 Part 2 卡片；汇总本周表达库 10–15 条'},
+    {id:'lr-redo', label:'听阅错题重做 60–75 min', sub:'遮答案重做本周所有错题；仍错的 → 精听 / 精读定位句'},
+    {id:'w-task2', label:'写作 Task 2 完整计时 60 min', sub:'40 min 写 250+ 词 + 20 min 自查（字数 / 时态 / 单复数 / 冠词）'},
+    READ_BOOK
+  ];
+  var SUNDAY_TASKS = [
+    {id:'w-review', label:'写作批改 + 重写 45 min', sub:'把周六作文发 Claude（TR/CC/LR/GRA 四维打分）→ 重写最弱 2 段 → 更新错误档案'},
+    {id:'l-intensive', label:'听力精听 1 篇 30 min', sub:'本周最难的 Section 3/4：逐句听写 → 对照 → 跟读'},
+    {id:'r-summary', label:'阅读同义替换本回顾 30 min', sub:'+ 拆 5 句长难句'},
+    {id:'speak-weekly-summary', label:'口语周总结发 Claude（一条消息）', sub:'本周练了什么 + 最大的 2 个问题'},
+    {id:'weekly-review', label:'周复盘 + 下周计划 15 min', sub:'填「周复盘」页：分数 / 错因 Top3 / 口语卡点 / 写作问题 / 下周调整；翻本周读书要点 + 做书里 1 个练习'},
+    READ_BOOK
+  ];
+
+  var SPECIAL = {
+    '2026-12-25': { tasks: [
+      {id:'speak', label:'口语 Day1 · 30 min（ChatGPT 陪练）', sub:'Part 1 两个话题 + Part 2 一张卡，先熟悉流程（全程录音）'},
+      {id:'speak-review', label:'口语回听 10 min', sub:'听一遍录音，记 1 个卡顿 + 1 个好表达'},
+      SPEAK_SUMMARY,
+      {id:'listening', label:'听力摸底 剑11 Test 1（计时 40 min）', sub:'30 min 音频 + 10 min 誊卡，对答案记分 → 写进今日笔记'},
+      {id:'read-book', label:'读书 · The Happiness Trap 20 min（第一天轻量启动）', sub:'读到第一章；读完写 1 句「本章一句话」进「阅读」页'}
+    ]},
+    '2026-12-26': { rest:true, tasks: [
+      {id:'rest', label:'朋友约 · 休整日', sub:'不安排雅思学习，好好玩（可选：睡前 1 分钟英文口述今天）'},
+      {id:'read-book', label:'读书 · The Happiness Trap 25 min', sub:'每日阅读不断，朋友约也可以睡前读'}
+    ]},
+    '2026-12-27': { tasks: [
+      {id:'reading', label:'雅思阅读摸底 剑11 Test 1（计时 60 min）', sub:'三篇连做，不查词，对答案记分 → 写进今日笔记'},
+      {id:'speak-review', label:'口语 Day1 复盘 · 重录最差 1 题', sub:'15 min'},
+      SPEAK_SUMMARY,
+      {id:'weekly-review', label:'启动周复盘 15 min', sub:'摸底分数 / 错因 Top3 / 明天开始正式排期'},
+      READ_BOOK
+    ]},
+    '2027-02-02': { tasks: [
+      {id:'mock-review', label:'复盘 2.1 模考 60–90 min', sub:'听力错题重听 3 遍；阅读错题 + 同义替换，写进错题本'},
+      SPEAK, SPEAK_REVIEW, SPEAK_SUMMARY,
+      {id:'writing', label:'写作 40 min · Task 2', sub:'挑一道 Task 2 整篇 40 min 限时写'},
+      READ_BOOK, VOCAB
+    ]},
+    '2027-02-04': { tasks: [
+      {id:'mock-review', label:'复盘 2.3 模考 60–90 min', sub:'错题重听 / 同义替换；总结两次模考的错因 Top3'},
+      {id:'speak-mock', label:'口语全真模拟 1 次（12–14 min）', sub:'完整 Part 1–3，不中断；ChatGPT / 同学当考官'},
+      SPEAK_SUMMARY,
+      {id:'writing-timed', label:'写作限时 60 min（Task 1 + Task 2）', sub:'先 Task 2 40 min，再 Task 1 20 min'},
+      READ_BOOK, VOCAB
+    ]},
+    '2027-02-05': { tasks: [
+      {id:'speak-final', label:'口语高频题 30 min', sub:'10 个 Part 1 快问快答 + 1 张 Part 2，保持流利'},
+      {id:'writing-final', label:'写作保温 20 min', sub:'回看错误档案 + 论点库，写 1 段主体段'},
+      {id:'lr-final', label:'听阅回看 45 min', sub:'同义替换本 + 错题本，不做新题'},
+      {id:'prep', label:'考前准备', sub:'证件、准考证、文具；确认考场路线；17:00 后不碰题，早睡'},
+      {id:'read-book', label:'读书 · The Happiness Trap 25 min', sub:'睡前放松读，别紧张'}
+    ]},
+    '2027-02-06': { tasks: [
+      {id:'exam', label:'雅思考试 🎯', sub:'带身份证/护照 + 准考证；提前到场；考完就放松，别对答案'}
+    ]}
+  };
+
+  function getTasks(dk){
+    if(SPECIAL[dk] && SPECIAL[dk].tasks) return SPECIAL[dk].tasks;
+    var d = parseDate(dk), dow = d.getDay();
+    if(dow === 0) return SUNDAY_TASKS;
+    if(dow === 6) return SATURDAY_TASKS;
+    var odd = d.getDate() % 2 === 1;
+    return [
+      SPEAK, SPEAK_REVIEW, SPEAK_SUMMARY,
+      {id:'listening', label:'听力 1 套（严格计时 40 min）', sub:'30 min 音频 + 10 min 誊卡，不暂停；先对答案，再按四步复盘'},
+      {id:'listening-review', label:'听力复盘 30–40 min', sub:'对答案只标对错 → 错题重听 3 遍 → 原文精听跟读 → 记生词 / 拼写 / 同义替换'},
+      {id:'reading', label:'雅思阅读 1 套（严格计时 60 min）', sub:'三篇连做，不查词；周二 / 周四 与听力连做 100 min'},
+      {id:'reading-review', label:'阅读复盘 40–60 min', sub:'错题找定位句 + 写同义替换 + 错因归类 + 长难句 2 句'},
+      {id:'writing', label: odd ? '写作 40 min · Task 1' : '写作 40 min · Task 2',
+       sub: odd ? '单数日：挑一道图，计时 20 min 写 150+ 词 → 对照范文改 3 处'
+                : '双数日：审题 3 min + 提纲 10 min + 写（W1–2 写 1 个主体段；W3 起整篇 40 min）'},
+      READ_BOOK, VOCAB
+    ];
+  }
+
+  // ---------- 近期事项 ----------
+  var RECENT = [
+    {date:'2026-12-25', items:[
+      {id:'r25a', t:'09:00 采访准备：列 8–10 个问题 + 检查录音设备'},
+      {id:'r25b', t:'11:00 形策论文：确认选题 + 写提纲'},
+      {id:'r25c', t:'15:00 采访老师（录音 + 关键笔记）'},
+      {id:'r25d', t:'16:30 趁热整理：摘 3 句可引用原话 + 60 秒复盘'},
+      {id:'r25e', t:'17:00 青岛-烟台脚本：定调性 + 列素材清单'},
+      {id:'r25f', t:'20:10 听力摸底 剑11 T1（计时 40 min）'},
+      {id:'r25g', t:'21:00 形策论文：正文前半草稿'}
+    ]},
+    {date:'2026-12-26', items:[
+      {id:'r26a', t:'朋友约 · 休整日（雅思不排学习；睡前读书 25 min）'}
+    ]},
+    {date:'2026-12-27', items:[
+      {id:'r27a', t:'09:00 形策论文：写完正文全部草稿'},
+      {id:'r27b', t:'10:40 阅读摸底 剑11 T1（计时 60 min）'},
+      {id:'r27c', t:'14:00 形策论文手写 第 1 部分'},
+      {id:'r27d', t:'16:00 青岛-烟台脚本：大纲 + 分镜'},
+      {id:'r27e', t:'16:45 口语 Day1 复盘，重录最差 1 题'},
+      {id:'r27f', t:'19:30 形策论文手写 第 2 部分'},
+      {id:'r27g', t:'21:15 启动周复盘：摸底分数 / 错因 Top3'}
+    ]},
+    {date:'2026-12-28', items:[
+      {id:'r28a', t:'形策论文手写收尾 + 通读检查 → 提交 ✅'},
+      {id:'r28b', t:'17:00 青岛-烟台脚本初稿'},
+      {id:'r28c', t:'雅思正式 Day1：口语 + 剑12 T1 + 写作 + 口语总结发 Claude'}
+    ]},
+    {date:'2026-12-29', items:[
+      {id:'r29a', t:'14:00–18:00 画画 4h（或 2+2）'},
+      {id:'r29b', t:'雅思：口语 + 剑12 T2 + 写作'},
+      {id:'r29c', t:'晚上 30–45 min 脚本修改'}
+    ]},
+    {date:'2026-12-30', items:[
+      {id:'r30a', t:'青岛-烟台脚本定稿 + 交稿 ✅'},
+      {id:'r30b', t:'雅思：口语 + 剑12 T3 + 写作'}
+    ]}
+  ];
+  var RECENT_BY_DATE = {};
+  RECENT.forEach(function(g){ RECENT_BY_DATE[g.date] = g.items; });
+
+  // ---------- 真题计划日期 ----------
+  function fmtShort(d){ return (d.getMonth()+1) + '.' + d.getDate(); }
+  var PLAN_DATE = {};
+  Object.keys(SCHEDULE).forEach(function(dk){
+    var p = SCHEDULE[dk];
+    if(p.book && p.test){
+      var k = 'c' + p.book.replace('剑','') + '-t' + p.test;
+      var ds = fmtShort(parseDate(dk));
+      if(!PLAN_DATE[k]) PLAN_DATE[k] = ds;
+      else if(PLAN_DATE[k].indexOf(ds) === -1) PLAN_DATE[k] += '/' + ds;
+    }
+  });
+  function isReserve(book, test){
+    if(book === 11 && test >= 2) return true;
+    if(book === 18 && test >= 3) return true;
+    if(book === 19 && test >= 2) return true;
+    if(book === 20) return true;
+    return false;
+  }
+  function paperKey(book, test){ return 'c' + book + '-t' + test; }
+  function paperStatus(book, test){ return state.papers[paperKey(book,test)] || 'todo'; }
+
+  // ---------- 统计 ----------
+  function daysToExam(){
+    return Math.round((parseDate(state.examDate) - parseDate(todayStr())) / 86400000);
+  }
+  function dayActive(dk){
+    if(SPECIAL[dk] && SPECIAL[dk].rest) return true;
+    var done = state.tasks[dk] || {};
+    var tasks = getTasks(dk);
+    for(var i=0;i<tasks.length;i++){ if(done[tasks[i].id]) return true; }
+    return false;
+  }
+  function streak(){
+    var d = parseDate(todayStr());
+    if(!dayActive(fmt(d))) d = addDays(d, -1);
+    var n = 0;
+    while(dayActive(fmt(d))){
+      n++;
+      d = addDays(d, -1);
+      if(n > 400) break;
+    }
+    return n;
+  }
+  function reviewedCount(){
+    var n = 0;
+    for(var k in state.papers){ if(state.papers[k] === 'reviewed') n++; }
+    return n;
+  }
+  function readingDays(){
+    var n = 0;
+    for(var dk in state.tasks){
+      var d = state.tasks[dk];
+      if(d && d['read-book']) n++;
+    }
+    return n;
+  }
+
+  // ---------- render: header ----------
+  function renderHeader(){
+    var d = parseDate(todayStr());
+    var el = document.getElementById('today-date');
+    el.textContent = d.getFullYear() + '年' + (d.getMonth()+1) + '月' + d.getDate() + '日 · ' + WEEKDAYS[d.getDay()] + ' · 每日打卡';
+
+    var dt = daysToExam();
+    var stDays = document.getElementById('st-days');
+    if(dt > 0) stDays.innerHTML = dt + ' <small>天</small>';
+    else if(dt === 0) stDays.innerHTML = '今天';
+    else stDays.innerHTML = '已考完';
+
+    document.getElementById('exam-hint').textContent = '考试日：' + state.examDate;
+    document.getElementById('st-streak').innerHTML = streak() + ' <small>天</small>';
+    document.getElementById('st-papers').innerHTML = reviewedCount() + ' <small>套</small>';
+  }
+
+  // ---------- render: today ----------
+  function renderToday(){
+    var dk = todayStr();
+    var tasks = getTasks(dk);
+    var done = state.tasks[dk] || {};
+    var doneCount = tasks.filter(function(t){ return !!done[t.id]; }).length;
+    var pct = tasks.length ? Math.round(doneCount / tasks.length * 100) : 0;
+
+    var planEl = document.getElementById('plan-card');
+    var p = SCHEDULE[dk];
+    if(p){
+      if(p.book){
+        planEl.innerHTML = '<div class="plan-main">📕 今日真题：' + p.book + ' Test ' + p.test + (p.part ? ' · ' + p.part : '（听力 + 阅读）') + '</div>'
+          + (p.note ? '<div class="plan-note">' + p.note + '</div>' : '');
+      }else{
+        planEl.innerHTML = '<div class="plan-main">' + p.text + '</div>'
+          + (p.note ? '<div class="plan-note">' + p.note + '</div>' : '');
+      }
+    }else{
+      var dow = parseDate(dk).getDay();
+      if(dow === 6 || dow === 0){
+        planEl.innerHTML = '<div class="plan-main">🗓 周末复盘日 · 不做新套题</div><div class="plan-note">按下方清单复盘本周内容</div>';
+      }else if(daysToExam() < 0){
+        planEl.innerHTML = '<div class="plan-main">考试已结束 🎉</div><div class="plan-note">辛苦啦！可以清空记录迎接下一轮</div>';
+      }else{
+        planEl.innerHTML = '<div class="plan-main">灵活日</div><div class="plan-note">没有排定的套题，按下方任务清单执行</div>';
+      }
+    }
+
+    document.querySelector('#today-progress > i').style.width = pct + '%';
+    document.getElementById('today-pct').textContent = doneCount + ' / ' + tasks.length + ' 项';
+    document.getElementById('st-today').innerHTML = doneCount + '<small>/' + tasks.length + '</small>';
+    document.getElementById('task-hint').textContent = (tasks.length && pct === 100) ? '✅ 今日完成！' : '';
+
+    var listEl = document.getElementById('task-list');
+    listEl.innerHTML = tasks.map(function(t){
+      var ck = !!done[t.id];
+      return '<label class="task' + (ck ? ' checked' : '') + '">'
+        + '<input type="checkbox" data-task="' + t.id + '"' + (ck ? ' checked' : '') + '>'
+        + '<div><div class="task-label">' + t.label + '</div>'
+        + (t.sub ? '<div class="task-sub">' + t.sub + '</div>' : '') + '</div></label>';
+    }).join('');
+    listEl.querySelectorAll('input[data-task]').forEach(function(cb){
+      cb.addEventListener('change', function(){
+        if(!state.tasks[dk]) state.tasks[dk] = {};
+        state.tasks[dk][cb.getAttribute('data-task')] = cb.checked;
+        save();
+        renderToday();
+        renderHeader();
+      });
+    });
+
+    var rc = document.getElementById('recent-today-card');
+    var items = RECENT_BY_DATE[dk];
+    if(items){
+      rc.style.display = '';
+      renderRecentInto(document.getElementById('recent-today-list'), [{date:dk, items:items}], true);
+    }else{
+      rc.style.display = 'none';
+    }
+
+    var ta = document.getElementById('today-notes');
+    if(document.activeElement !== ta) ta.value = state.notes[dk] || '';
+  }
+
+  document.getElementById('today-notes').addEventListener('input', function(e){
+    state.notes[todayStr()] = e.target.value;
+    save();
+  });
+
+  // ---------- render: recent ----------
+  function renderRecentInto(el, groups, hideDate){
+    el.innerHTML = groups.map(function(g){
+      var dd = parseDate(g.date);
+      var head = hideDate ? '' : '<div class="day-head">' + (dd.getMonth()+1) + '月' + dd.getDate() + '日 · ' + WEEKDAYS[dd.getDay()] + '</div>';
+      var items = g.items.map(function(it){
+        var ck = !!state.recent[it.id];
+        return '<label class="task' + (ck ? ' checked' : '') + '">'
+          + '<input type="checkbox" data-recent="' + it.id + '"' + (ck ? ' checked' : '') + '>'
+          + '<div><div class="task-label">' + it.t + '</div></div></label>';
+      }).join('');
+      return head + items;
+    }).join('');
+    el.querySelectorAll('input[data-recent]').forEach(function(cb){
+      cb.addEventListener('change', function(){
+        state.recent[cb.getAttribute('data-recent')] = cb.checked;
+        save();
+        renderRecent();
+        var rToday = document.getElementById('recent-today-list');
+        if(rToday && RECENT_BY_DATE[todayStr()]) renderRecentInto(rToday, [{date:todayStr(), items:RECENT_BY_DATE[todayStr()]}], true);
+      });
+    });
+  }
+  function renderRecent(){
+    renderRecentInto(document.getElementById('recent-list'), RECENT, false);
+  }
+
+  // ---------- render: papers ----------
+  var BOOKS = [11,12,13,14,15,16,17,18,19,20];
+  function renderPapers(){
+    var html = [];
+    BOOKS.forEach(function(b){
+      var doneCount = 0, revCount = 0;
+      var chips = '';
+      for(var t=1;t<=4;t++){
+        var st = paperStatus(b,t);
+        if(st === 'done') doneCount++;
+        if(st === 'reviewed') revCount++;
+        var key = paperKey(b,t);
+        var sub;
+        if(isReserve(b,t)) sub = (b===20 ? '备用' : '机动');
+        else sub = PLAN_DATE[key] || '—';
+        chips += '<button class="chip ' + st + '" data-key="' + key + '" title="' + paperLabel(st) + '">'
+          + '<span class="chip-t">' + (st === 'reviewed' ? '✓ ' : '') + 'T' + t + '</span>'
+          + '<span class="chip-d">' + sub + '</span></button>';
+      }
+      var pct = Math.round(revCount / 4 * 100);
+      html.push('<div class="book-row">'
+        + '<div class="book-name">剑' + b + '</div>'
+        + '<div class="book-bar"><div class="progress good"><i style="width:' + pct + '%"></i></div>'
+        + '<div class="book-pct">已复盘 ' + revCount + '/4 · 已做 ' + (doneCount+revCount) + '/4</div></div>'
+        + '<div class="chips">' + chips + '</div>'
+        + '</div>');
+    });
+    var el = document.getElementById('book-list');
+    el.innerHTML = html.join('');
+    el.querySelectorAll('.chip').forEach(function(c){
+      c.addEventListener('click', function(){
+        var k = c.getAttribute('data-key');
+        var cur = state.papers[k] || 'todo';
+        state.papers[k] = cur === 'todo' ? 'done' : (cur === 'done' ? 'reviewed' : 'todo');
+        save();
+        renderPapers();
+        renderHeader();
+      });
+    });
+  }
+  function paperLabel(s){
+    return s === 'todo' ? '未做（点击 → 已做）' : (s === 'done' ? '已做（点击 → 已复盘）' : '已复盘（点击 → 未做）');
+  }
+
+  // ---------- render: reading ----------
+  function renderReading(){
+    var rd = state.reading;
+    var total = rd.total || 0, ch = rd.chapter || 0;
+    document.getElementById('rd-days').textContent = readingDays();
+    document.getElementById('rd-chapter').textContent = ch;
+    var pct = total > 0 ? Math.min(100, Math.round(ch / total * 100)) : 0;
+    document.querySelector('#rd-progress > i').style.width = pct + '%';
+    document.getElementById('rd-pct').textContent = total > 0 ? ('已读 ' + ch + ' / ' + total + ' 章 · ' + pct + '%') : ('已读 ' + ch + ' 章');
+    document.getElementById('rd-total-label').textContent = total > 0 ? ('共 ' + total + ' 章') : '总章数未设置（在下面填你版本的总章数）';
+    var nta = document.getElementById('rd-notes');
+    if(document.activeElement !== nta) nta.value = rd.notes || '';
+  }
+  document.getElementById('rd-plus').addEventListener('click', function(){
+    state.reading.chapter = (state.reading.chapter || 0) + 1;
+    save(); renderReading();
+  });
+  document.getElementById('rd-minus').addEventListener('click', function(){
+    state.reading.chapter = Math.max(0, (state.reading.chapter || 0) - 1);
+    save(); renderReading();
+  });
+  document.getElementById('rd-total').addEventListener('change', function(e){
+    var v = parseInt(e.target.value, 10);
+    state.reading.total = (isNaN(v) || v < 0) ? 0 : v;
+    save(); renderReading();
+  });
+  document.getElementById('rd-notes').addEventListener('input', function(e){
+    state.reading.notes = e.target.value;
+    save();
+  });
+
+  // ---------- render: weekly ----------
+  function mondayOf(d){
+    var dow = (d.getDay() + 6) % 7;
+    return addDays(d, -dow);
+  }
+  function renderWeekly(){
+    var start = mondayOf(parseDate('2026-12-21'));
+    var exam = parseDate(state.examDate);
+    var weeks = [];
+    var w = start;
+    while(w <= exam){ weeks.push(fmt(w)); w = addDays(w, 7); }
+    var curMon = fmt(mondayOf(parseDate(todayStr())));
+    var html = weeks.slice().reverse().map(function(monStr){
+      var mon = parseDate(monStr), sun = addDays(mon, 6);
+      var label = fmtShort(mon) + ' – ' + fmtShort(sun);
+      var isNow = monStr === curMon;
+      return '<div style="margin-bottom:16px">'
+        + '<div class="week-head"><div class="week-title">' + label + (isNow ? '<span class="week-now">本周</span>' : '') + '</div>'
+        + '<div class="week-range">周一 – 周日</div></div>'
+        + '<textarea data-week="' + monStr + '" placeholder="本周分数（L/R）：&#10;错因 Top3：&#10;口语卡点：&#10;写作问题：&#10;下周调整：">' + escapeHtml(state.weekly[monStr] || '') + '</textarea>'
+        + '</div>';
+    }).join('');
+    var el = document.getElementById('week-list');
+    el.innerHTML = html || '<div class="empty">先设置考试日期</div>';
+    el.querySelectorAll('textarea[data-week]').forEach(function(ta){
+      ta.addEventListener('input', function(){
+        state.weekly[ta.getAttribute('data-week')] = ta.value;
+        save();
+      });
+    });
+  }
+  function escapeHtml(s){
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // ---------- tabs ----------
+  document.querySelectorAll('.tab-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+      document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById('panel-' + btn.getAttribute('data-tab')).classList.add('active');
+    });
+  });
+
+  // ---------- settings ----------
+  document.getElementById('btn-save-exam').addEventListener('click', function(){
+    var v = document.getElementById('exam-date').value;
+    if(!v) return;
+    state.examDate = v;
+    save();
+    renderHeader();
+    renderToday();
+    renderWeekly();
+  });
+  document.getElementById('btn-export').addEventListener('click', function(){
+    var blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'ielts-checkin-backup-' + todayStr() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(a.href);
+  });
+  document.getElementById('file-import').addEventListener('change', function(e){
+    var f = e.target.files[0];
+    if(!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      try{
+        var data = JSON.parse(r.result);
+        if(typeof data !== 'object' || data === null) throw new Error('bad');
+        state = mergeBlank(data);
+        save();
+        renderAll();
+        document.getElementById('exam-date').value = state.examDate;
+        document.getElementById('rd-total').value = state.reading.total || '';
+        alert('导入成功');
+      }catch(err){
+        alert('导入失败：文件不是有效的备份 JSON');
+      }
+      e.target.value = '';
+    };
+    r.readAsText(f);
+  });
+  document.getElementById('btn-reset').addEventListener('click', function(){
+    if(!confirm('确定清空所有打卡记录？此操作不可恢复（建议先导出备份）。')) return;
+    state = blank();
+    try{ localStorage.removeItem(STORE_KEY); }catch(e){}
+    save();
+    renderAll();
+    document.getElementById('exam-date').value = state.examDate;
+    document.getElementById('rd-total').value = '';
+  });
+
+  // ---------- 云同步（GitHub Gist） ----------
+  var TOKEN_KEY = 'ielts-gh-token', GIST_KEY = 'ielts-gh-gist';
+  var cloud = { token: '', gistId: '' };
+  try{
+    cloud.token = localStorage.getItem(TOKEN_KEY) || '';
+    cloud.gistId = localStorage.getItem(GIST_KEY) || '';
+  }catch(e){}
+  var gistTimer = null, cloudBusy = false;
+
+  function cloudOn(){ return !!(cloud.token && cloud.gistId); }
+  function setCloudStatus(msg, color){
+    var el = document.getElementById('cloud-status');
+    el.textContent = msg;
+    el.style.color = color || '';
+  }
+  function ghHeaders(){
+    return { 'Authorization': 'Bearer ' + cloud.token, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' };
+  }
+  function ghFetch(url, opts){
+    return fetch(url, opts).then(function(r){
+      if(r.status === 401) throw new Error('Token 无效或过期（401）');
+      if(r.status === 403) throw new Error('没有权限或太频繁（403）');
+      if(r.status === 404) throw new Error('Gist 不存在（404）');
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+  function ghGetGist(){
+    return ghFetch('https://api.github.com/gists/' + cloud.gistId, {headers: ghHeaders(), cache:'no-store'});
+  }
+  function ghPushState(){
+    var body = { description: 'IELTS check-in data (private, app-managed)', files: {} };
+    body.files['ielts-checkin.json'] = { content: JSON.stringify(state) };
+    return ghFetch('https://api.github.com/gists/' + cloud.gistId, {method:'PATCH', headers: ghHeaders(), body: JSON.stringify(body)});
+  }
+  function ghCreateGist(){
+    var body = { description: 'IELTS check-in data (private, app-managed)', public: false, files: {} };
+    body.files['ielts-checkin.json'] = { content: JSON.stringify(state) };
+    return ghFetch('https://api.github.com/gists', {method:'POST', headers: ghHeaders(), body: JSON.stringify(body)});
+  }
+  function refreshInputs(){
+    document.getElementById('exam-date').value = state.examDate;
+    document.getElementById('rd-total').value = state.reading.total || '';
+  }
+  function pullCloud(){
+    if(!cloudOn() || cloudBusy) return;
+    cloudBusy = true;
+    ghGetGist().then(function(g){
+      var f = g.files && g.files['ielts-checkin.json'];
+      if(!f || !f.content) throw new Error('Gist 里还没有打卡数据');
+      var remote = JSON.parse(f.content);
+      var remoteTs = remote.updatedAt || 0;
+      if(remoteTs > (state.updatedAt || 0)){
+        state = mergeBlank(remote);
+        try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+        renderAll();
+        refreshInputs();
+        setCloudStatus('☁️ 已从云端拉取最新数据（' + new Date(remoteTs).toLocaleString() + '）');
+        cloudBusy = false;
+      }else{
+        ghPushState().then(function(){
+          setCloudStatus('☁️ 已同步（本机较新，已上传 · ' + new Date().toLocaleTimeString() + '）');
+          cloudBusy = false;
+        });
+      }
+    }).catch(function(err){
+      cloudBusy = false;
+      setCloudStatus('⚠️ 云同步失败：' + err.message + '（检查 Token / Gist ID / 网络）', 'var(--danger)');
+    });
+  }
+  function scheduleGistPush(){
+    if(!cloudOn()) return;
+    clearTimeout(gistTimer);
+    gistTimer = setTimeout(function(){
+      if(cloudBusy){ scheduleGistPush(); return; }
+      cloudBusy = true;
+      state.updatedAt = Date.now();
+      ghPushState().then(function(){
+        cloudBusy = false;
+        setCloudStatus('☁️ 已同步到云端（' + new Date().toLocaleTimeString() + '）');
+      }).catch(function(err){
+        cloudBusy = false;
+        setCloudStatus('⚠️ 上传失败：' + err.message, 'var(--danger)');
+      });
+    }, 1500);
+  }
+  function saveCloudCreds(){
+    try{
+      localStorage.setItem(TOKEN_KEY, cloud.token);
+      localStorage.setItem(GIST_KEY, cloud.gistId);
+    }catch(e){}
+  }
+  document.getElementById('btn-cloud-create').addEventListener('click', function(){
+    var t = document.getElementById('gh-token').value.trim();
+    if(!t){ alert('先粘贴 GitHub Token'); return; }
+    var oldToken = cloud.token;
+    cloud.token = t;
+    setCloudStatus('⏳ 正在创建云端备份…');
+    state.updatedAt = Date.now();
+    ghCreateGist().then(function(g){
+      cloud.gistId = g.id;
+      saveCloudCreds();
+      document.getElementById('gh-gistid').value = g.id;
+      setCloudStatus('☁️ 云端备份已创建 ✅ Gist ID：' + g.id + ' —— 手机上也填这个 ID + 同一个 Token 连接', 'var(--good-text)');
+    }).catch(function(err){
+      cloud.token = oldToken;
+      setCloudStatus('⚠️ 创建失败：' + err.message + '（Token 需要勾选 gist 权限）', 'var(--danger)');
+    });
+  });
+  document.getElementById('btn-cloud-connect').addEventListener('click', function(){
+    var t = document.getElementById('gh-token').value.trim();
+    var id = document.getElementById('gh-gistid').value.trim();
+    if(!t || !id){ alert('Token 和 Gist ID 都要填'); return; }
+    cloud.token = t; cloud.gistId = id;
+    saveCloudCreds();
+    cloudBusy = false;
+    setCloudStatus('⏳ 正在连接并同步…');
+    pullCloud();
+  });
+  document.getElementById('btn-cloud-sync').addEventListener('click', function(){
+    if(!cloudOn()){ alert('还没开启云同步（先创建或连接备份）'); return; }
+    cloudBusy = false;
+    pullCloud();
+  });
+  document.getElementById('btn-cloud-off').addEventListener('click', function(){
+    cloud.token = ''; cloud.gistId = '';
+    try{ localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(GIST_KEY); }catch(e){}
+    document.getElementById('gh-token').value = '';
+    document.getElementById('gh-gistid').value = '';
+    setCloudStatus('已关闭云同步（云端的 Gist 还在，随时可以再连接）。');
+  });
+  function initCloud(){
+    if(cloudOn()){
+      document.getElementById('gh-gistid').value = cloud.gistId;
+      setCloudStatus('☁️ 云同步已开启（Gist：' + cloud.gistId.slice(0,8) + '…），正在检查云端…');
+      pullCloud();
+    }
+  }
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'visible' && cloudOn()) pullCloud();
+  });
+
+  // ---------- init ----------
+  function renderAll(){
+    renderHeader();
+    renderToday();
+    renderPapers();
+    renderReading();
+    renderRecent();
+    renderWeekly();
+  }
+  document.getElementById('exam-date').value = state.examDate;
+  document.getElementById('rd-total').value = state.reading.total || '';
+  renderAll();
+  initServer();
+  initCloud();
+})();
+</script>
+</body>
+</html>
