@@ -97,8 +97,25 @@ input[type=number]{width:90px}
 .read-stats{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:4px}
 .read-stats b{font-size:20px}
 .read-stats span{font-size:12.5px;color:var(--ink2)}
+.score-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:4px}
+.score-grid.three{grid-template-columns:repeat(3,1fr)}
+.score-field{display:flex;flex-direction:column;gap:4px}
+.score-field span{font-size:12px;color:var(--ink2)}
+.score-input{width:100%!important;text-align:center;font-size:20px!important;font-weight:650;padding:8px 4px!important}
+.score-result{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-top:12px}
+.score-band{font-size:32px;font-weight:700;line-height:1}
+.score-band small{font-size:13px;font-weight:500;color:var(--ink2);margin-left:4px}
+.score-note{font-size:13px;color:var(--ink2)}
+.score-big{font-size:34px;font-weight:750;line-height:1.1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg-btn{padding:7px 14px;border:0;background:var(--surface);color:var(--ink2);font:inherit;font-size:13.5px;cursor:pointer}
+.seg-btn.active{background:var(--accent);color:#fff;font-weight:600}
+.score-log-item{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:13.5px;flex-wrap:wrap}
+.score-log-item:last-child{border-bottom:none}
+.score-log-item b{font-weight:650}
 @media (max-width:640px){
   .stats{grid-template-columns:repeat(2,1fr)}
+  .score-grid{gap:6px}
   .book-bar{display:none}
   .book-row{justify-content:space-between}
   .chips{gap:5px}
@@ -127,6 +144,7 @@ input[type=number]{width:90px}
   <nav class="tabs">
     <button class="tab-btn active" data-tab="today">今日</button>
     <button class="tab-btn" data-tab="papers">真题进度</button>
+    <button class="tab-btn" data-tab="score">分数</button>
     <button class="tab-btn" data-tab="reading">阅读</button>
     <button class="tab-btn" data-tab="recent">近期事项</button>
     <button class="tab-btn" data-tab="weekly">周复盘</button>
@@ -165,6 +183,70 @@ input[type=number]{width:90px}
         <div class="muted">
           A 级核心：剑15–剑19 全部 · B 级基础：剑12–剑14 全部 + 剑11 T1 摸底 · C 级机动：剑11 T2–T4、剑18 T3–T4、剑19 T2–T4、剑20 全部（标「机动 / 备用」，考试延期时接上）。
         </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-score">
+      <div class="card">
+        <h2>🎧 听力分数计算<span class="hint">填每个 Section 错了几题（每节 10 题，共 40）</span></h2>
+        <div class="score-grid">
+          <label class="score-field"><span>Section 1 错题</span><input type="number" class="score-input" id="sc-l1" min="0" max="10" inputmode="numeric" placeholder="0"></label>
+          <label class="score-field"><span>Section 2 错题</span><input type="number" class="score-input" id="sc-l2" min="0" max="10" inputmode="numeric" placeholder="0"></label>
+          <label class="score-field"><span>Section 3 错题</span><input type="number" class="score-input" id="sc-l3" min="0" max="10" inputmode="numeric" placeholder="0"></label>
+          <label class="score-field"><span>Section 4 错题</span><input type="number" class="score-input" id="sc-l4" min="0" max="10" inputmode="numeric" placeholder="0"></label>
+        </div>
+        <div class="score-result">
+          <div class="score-band" id="sc-l-band">—<small>分</small></div>
+          <div class="score-note" id="sc-l-note">填入错题数后自动计算</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📖 阅读分数计算<span class="hint">填每篇错了几题（Passage 3 一般 14 题）</span></h2>
+        <div class="row" style="margin-top:0;margin-bottom:10px">
+          <div class="seg">
+            <button class="seg-btn active" id="seg-a">学术类 Academic</button>
+            <button class="seg-btn" id="seg-g">培训类 General</button>
+          </div>
+        </div>
+        <div class="score-grid three">
+          <label class="score-field"><span>Passage 1 错题</span><input type="number" class="score-input" id="sc-r1" min="0" max="13" inputmode="numeric" placeholder="0"></label>
+          <label class="score-field"><span>Passage 2 错题</span><input type="number" class="score-input" id="sc-r2" min="0" max="13" inputmode="numeric" placeholder="0"></label>
+          <label class="score-field"><span>Passage 3 错题</span><input type="number" class="score-input" id="sc-r3" min="0" max="14" inputmode="numeric" placeholder="0"></label>
+        </div>
+        <div class="score-result">
+          <div class="score-band" id="sc-r-band">—<small>分</small></div>
+          <div class="score-note" id="sc-r-note">填入错题数后自动计算</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🏆 总分估算<span class="hint">口语 / 写作填你的估计或模考分</span></h2>
+        <div class="score-grid">
+          <label class="score-field"><span>听力（自动）</span><input type="number" class="score-input" id="sc-ol" readonly></label>
+          <label class="score-field"><span>阅读（自动）</span><input type="number" class="score-input" id="sc-or" readonly></label>
+          <label class="score-field"><span>写作</span><select id="sc-w" class="score-input" style="font-size:16px!important"></select></label>
+          <label class="score-field"><span>口语</span><select id="sc-s" class="score-input" style="font-size:16px!important"></select></label>
+        </div>
+        <div class="score-result">
+          <div class="score-big" id="sc-total">—</div>
+          <div class="score-note" id="sc-total-note">目标 7.5</div>
+        </div>
+        <div class="muted" style="margin-top:8px">规则：四项平均后四舍五入到最近的 0.5（如 6.25 → 6.5，6.75 → 7.0）。分数为估算，官方换算每场会有 ±0.5 浮动，以官方成绩为准。</div>
+      </div>
+
+      <div class="card">
+        <h2>保存这次成绩</h2>
+        <div class="row" style="margin-top:0">
+          <input type="text" id="sc-name" placeholder="哪套题？如 剑12 Test 1" style="flex:1;min-width:180px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:15px">
+          <button class="btn primary" id="btn-sc-save">保存成绩</button>
+        </div>
+        <div class="muted" style="margin-top:6px">保存后会追加到「今日笔记」，并记在下面的历史里。</div>
+      </div>
+
+      <div class="card">
+        <h2>成绩记录<span class="hint">最近 30 次</span></h2>
+        <div id="sc-log"></div>
       </div>
     </section>
 
@@ -279,7 +361,7 @@ input[type=number]{width:90px}
   // ---------- state ----------
   function blank(){
     return { examDate: DEFAULT_EXAM, updatedAt: 0, tasks:{}, notes:{}, papers:{}, weekly:{}, recent:{},
-             reading:{ total:0, chapter:0, notes:'' } };
+             reading:{ total:0, chapter:0, notes:'' }, scoreLog: [] };
   }
   function mergeBlank(s){
     var b = blank();
@@ -787,6 +869,145 @@ input[type=number]{width:90px}
     return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   }
 
+  // ---------- 分数计算 ----------
+  var BAND_TABLES = {
+    listening: [[39,9],[37,8.5],[35,8],[32,7.5],[30,7],[26,6.5],[23,6],[18,5.5],[16,5],[13,4.5],[10,4],[7,3.5],[5,3],[3,2.5],[2,2],[1,1],[0,0]],
+    academic:  [[39,9],[37,8.5],[35,8],[32,7.5],[30,7],[27,6.5],[23,6],[19,5.5],[15,5],[13,4.5],[10,4],[8,3.5],[6,3],[4,2.5],[2,2],[1,1],[0,0]],
+    general:   [[40,9],[39,8.5],[37,8],[36,7.5],[34,7],[32,6.5],[30,6],[27,5.5],[23,5],[19,4.5],[15,4],[12,3.5],[8,3],[5,2.5],[3,2],[2,1.5],[0,0]]
+  };
+  var scoreMode = 'academic';
+  var scoreCache = { lCorrect: null, lBand: null, rCorrect: null, rBand: null, w: 6.5, s: 6.5, overall: null };
+  function bandFrom(correct, table){
+    for(var i=0;i<table.length;i++){ if(correct >= table[i][0]) return table[i][1]; }
+    return 0;
+  }
+  function numVal(id){
+    var el = document.getElementById(id);
+    if(!el || el.value === '') return null;
+    var v = parseInt(el.value, 10);
+    return isNaN(v) ? null : v;
+  }
+  function nz(v){ return v === null ? 0 : v; }
+  function updateScore(){
+    // 听力
+    var lWrong = [numVal('sc-l1'), numVal('sc-l2'), numVal('sc-l3'), numVal('sc-l4')];
+    var lFilled = lWrong.some(function(v){ return v !== null; });
+    var lSum = lWrong.reduce(function(a,b){ return a + nz(b); }, 0);
+    var lBandEl = document.getElementById('sc-l-band');
+    var lNote = document.getElementById('sc-l-note');
+    if(!lFilled){
+      lBandEl.innerHTML = '—<small>分</small>'; lNote.textContent = '填入错题数后自动计算';
+      scoreCache.lCorrect = null; scoreCache.lBand = null;
+    }else if(lSum > 40 || lWrong.some(function(v){ return v !== null && v < 0; })){
+      lBandEl.innerHTML = '—<small>分</small>'; lNote.textContent = '错题数不合理，请检查';
+      scoreCache.lCorrect = null; scoreCache.lBand = null;
+    }else{
+      var lc = 40 - lSum, lb = bandFrom(lc, BAND_TABLES.listening);
+      lBandEl.innerHTML = lb.toFixed(1) + '<small>分</small>';
+      lNote.textContent = '正确 ' + lc + ' / 40 题（错 ' + lSum + ' 题）';
+      scoreCache.lCorrect = lc; scoreCache.lBand = lb;
+    }
+    // 阅读
+    var rWrong = [numVal('sc-r1'), numVal('sc-r2'), numVal('sc-r3')];
+    var rFilled = rWrong.some(function(v){ return v !== null; });
+    var rSum = rWrong.reduce(function(a,b){ return a + nz(b); }, 0);
+    var rBandEl = document.getElementById('sc-r-band');
+    var rNote = document.getElementById('sc-r-note');
+    if(!rFilled){
+      rBandEl.innerHTML = '—<small>分</small>'; rNote.textContent = '填入错题数后自动计算';
+      scoreCache.rCorrect = null; scoreCache.rBand = null;
+    }else if(rSum > 40 || rWrong.some(function(v){ return v !== null && v < 0; })){
+      rBandEl.innerHTML = '—<small>分</small>'; rNote.textContent = '错题数不合理，请检查';
+      scoreCache.rCorrect = null; scoreCache.rBand = null;
+    }else{
+      var rc = 40 - rSum, rb = bandFrom(rc, BAND_TABLES[scoreMode]);
+      rBandEl.innerHTML = rb.toFixed(1) + '<small>分</small>';
+      rNote.textContent = '正确 ' + rc + ' / 40 题（错 ' + rSum + ' 题）· ' + (scoreMode === 'academic' ? '学术类' : '培训类');
+      scoreCache.rCorrect = rc; scoreCache.rBand = rb;
+    }
+    // 总分
+    document.getElementById('sc-ol').value = scoreCache.lBand !== null ? scoreCache.lBand.toFixed(1) : '';
+    document.getElementById('sc-or').value = scoreCache.rBand !== null ? scoreCache.rBand.toFixed(1) : '';
+    var w = parseFloat(document.getElementById('sc-w').value);
+    var s = parseFloat(document.getElementById('sc-s').value);
+    scoreCache.w = isNaN(w) ? 6.5 : w;
+    scoreCache.s = isNaN(s) ? 6.5 : s;
+    var totalEl = document.getElementById('sc-total');
+    var totalNote = document.getElementById('sc-total-note');
+    if(scoreCache.lBand !== null && scoreCache.rBand !== null){
+      var avg = (scoreCache.lBand + scoreCache.rBand + scoreCache.w + scoreCache.s) / 4;
+      var overall = Math.round(avg * 2) / 2;
+      scoreCache.overall = overall;
+      totalEl.textContent = overall.toFixed(1);
+      if(overall >= 7.5) totalNote.textContent = '🎉 达到 7.5+ 目标（四项平均 ' + avg.toFixed(2) + '）';
+      else totalNote.textContent = '目标 7.5 · 还差 ' + (7.5 - overall).toFixed(1) + ' 分（四项平均 ' + avg.toFixed(2) + '）';
+    }else{
+      scoreCache.overall = null;
+      totalEl.textContent = '—';
+      totalNote.textContent = '先在上面填听力和阅读的错题数';
+    }
+  }
+  function setScoreMode(m){
+    scoreMode = m;
+    document.getElementById('seg-a').classList.toggle('active', m === 'academic');
+    document.getElementById('seg-g').classList.toggle('active', m === 'general');
+    updateScore();
+  }
+  function initScoreUI(){
+    var ws = document.getElementById('sc-w'), ss = document.getElementById('sc-s');
+    var opts = '';
+    for(var i=0;i<=18;i++){
+      var v = (i/2).toFixed(1);
+      opts += '<option value="' + v + '"' + (v === '6.5' ? ' selected' : '') + '>' + v + '</option>';
+    }
+    ws.innerHTML = opts; ss.innerHTML = opts;
+    ['sc-l1','sc-l2','sc-l3','sc-l4','sc-r1','sc-r2','sc-r3'].forEach(function(id){
+      document.getElementById(id).addEventListener('input', updateScore);
+    });
+    ws.addEventListener('change', updateScore);
+    ss.addEventListener('change', updateScore);
+    document.getElementById('seg-a').addEventListener('click', function(){ setScoreMode('academic'); });
+    document.getElementById('seg-g').addEventListener('click', function(){ setScoreMode('general'); });
+  }
+  function renderScoreLog(){
+    var el = document.getElementById('sc-log');
+    var log = Array.isArray(state.scoreLog) ? state.scoreLog : [];
+    if(!log.length){
+      el.innerHTML = '<div class="empty">还没有记录。做完一套真题在上面填完错题数，点「保存成绩」。</div>';
+      return;
+    }
+    el.innerHTML = log.slice(-30).reverse().map(function(r){
+      return '<div class="score-log-item">'
+        + '<div><b>' + escapeHtml(r.name) + '</b> <span class="muted">' + r.date + '</span></div>'
+        + '<div>听 ' + r.lCorrect + '/40 · ' + r.lBand.toFixed(1) + '　读 ' + r.rCorrect + '/40 · ' + r.rBand.toFixed(1)
+        + (r.overall != null ? '　→ 总分 ' + r.overall.toFixed(1) : '') + '</div>'
+        + '</div>';
+    }).join('');
+  }
+  document.getElementById('btn-sc-save').addEventListener('click', function(){
+    updateScore();
+    if(scoreCache.lBand === null || scoreCache.rBand === null){
+      alert('先把听力、阅读的错题数填完整');
+      return;
+    }
+    var name = document.getElementById('sc-name').value.trim() || '未命名';
+    var rec = { date: todayStr(), name: name, lCorrect: scoreCache.lCorrect, lBand: scoreCache.lBand,
+                rCorrect: scoreCache.rCorrect, rBand: scoreCache.rBand, w: scoreCache.w, s: scoreCache.s,
+                overall: scoreCache.overall, mode: scoreMode };
+    if(!Array.isArray(state.scoreLog)) state.scoreLog = [];
+    state.scoreLog.push(rec);
+    if(state.scoreLog.length > 60) state.scoreLog = state.scoreLog.slice(-60);
+    var line = '[分数] ' + name + '：听力 ' + rec.lCorrect + '/40 = ' + rec.lBand.toFixed(1)
+      + '；阅读 ' + rec.rCorrect + '/40 = ' + rec.rBand.toFixed(1)
+      + '；写作 ' + rec.w + ' 口语 ' + rec.s + ' → 总分估 ' + rec.overall.toFixed(1);
+    var existing = state.notes[todayStr()] || '';
+    state.notes[todayStr()] = existing ? (existing.replace(/\s+$/, '') + '\n' + line) : line;
+    save();
+    renderScoreLog();
+    renderToday();
+    document.getElementById('sc-name').value = '';
+  });
+
   // ---------- tabs ----------
   document.querySelectorAll('.tab-btn').forEach(function(btn){
     btn.addEventListener('click', function(){
@@ -998,9 +1219,12 @@ input[type=number]{width:90px}
     renderReading();
     renderRecent();
     renderWeekly();
+    renderScoreLog();
   }
   document.getElementById('exam-date').value = state.examDate;
   document.getElementById('rd-total').value = state.reading.total || '';
+  initScoreUI();
+  updateScore();
   renderAll();
   initServer();
   initCloud();
