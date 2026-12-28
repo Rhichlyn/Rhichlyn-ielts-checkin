@@ -156,6 +156,10 @@ input[type=number]{width:90px}
   <main>
     <section class="panel active" id="panel-today">
       <div class="card plan-card" id="plan-card"></div>
+      <div class="card" id="speak-topic-card" style="display:none">
+        <h2>🎤 今日口语专题<span class="hint">来自《口语每日专题表》</span></h2>
+        <div id="speak-topic"></div>
+      </div>
       <div class="card">
         <h2>今日任务<span class="hint" id="task-hint"></span></h2>
         <div class="progress" id="today-progress"><i style="width:0%"></i></div>
@@ -463,6 +467,40 @@ input[type=number]{width:90px}
     '2027-02-06': {text:'🎯 考试日', note:'带身份证/护照 + 准考证，提前到场，考完就放松'}
   };
 
+  // ---------- 口语每日专题（与《口语每日专题表》一致） ----------
+  var SPEAK_TOPICS = {
+    '2026-12-28': ['Work / study', 'a time you helped someone', '为什么帮助他人重要（社会）'],
+    '2026-12-29': ['Hometown', 'a city you\'d like to live in', '城市 vs 乡村（对比）'],
+    '2026-12-30': ['Home / accommodation', 'a gift you received', '送礼习惯（年轻 vs 长辈）'],
+    '2026-12-31': ['Daily routine', 'a trip you took', '旅行对个人成长（观点）'],
+    '2027-01-01': ['Friends', 'a person who influenced you', '榜样的影响（为什么）'],
+    '2027-01-04': ['Family', 'a challenge you overcame', '面对困难的方法（观点）'],
+    '2027-01-05': ['Hobbies', 'a book you read', '阅读习惯（过去 vs 现在）'],
+    '2027-01-06': ['Sports & exercise', 'a sport you enjoy', '运动与健康（政府）'],
+    '2027-01-07': ['Music', 'a song you like', '音乐的作用（年轻 vs 长辈）'],
+    '2027-01-08': ['Reading / books', 'a family member you spend time with', '家庭关系变化（过去 vs 现在）'],
+    '2027-01-11': ['Food & cooking', 'something you bought recently', '消费 / 购物（社会）'],
+    '2027-01-12': ['Weather', 'a natural place you like to visit', '环境保护（政府）'],
+    '2027-01-13': ['Transportation', 'a time you were late', '时间观念（过去 vs 现在）'],
+    '2027-01-14': ['Weekends', 'a tradition / festival', '传统文化传承（年轻 vs 长辈）'],
+    '2027-01-15': ['Shopping', 'a friend you like to spend time with', '友谊（观点）'],
+    '2027-01-18': ['Movies', 'a movie you like', '电影与科技（过去 vs 现在）'],
+    '2027-01-19': ['Photography', 'a quiet place you enjoy', '城市压力 / 独处（观点）'],
+    '2027-01-20': ['Pets / animals', 'a useful app / technology', '科技改变生活（科技）'],
+    '2027-01-21': ['Colors', 'a time you learned something new', '终身学习（观点）'],
+    '2027-01-22': ['Festivals', 'a new place you visited', '旅行偏好（年轻 vs 长辈）'],
+    '2027-01-25': ['Time management', 'a famous person you admire', '名人影响力（社会）'],
+    '2027-01-26': ['Technology / phones', 'a piece of clothing you like', '时尚（过去 vs 现在）'],
+    '2027-01-27': ['Travel', 'a happy memory / special day', '幸福感的来源（观点）'],
+    '2027-01-28': ['Clothing / fashion', 'a TV show you like', '媒体对年轻人的影响（年轻 vs 长辈）'],
+    '2027-01-29': ['Dreams & ambitions', 'an important decision you made', '选择与目标（为什么）'],
+    '2027-02-01': ['Concentration', 'your ideal home / a house you visited', '居住方式变化（过去 vs 现在）'],
+    '2027-02-02': ['Languages', 'a person who helped you / gave advice', '教育 / 感恩（观点）'],
+    '2027-02-03': ['Health', 'something you can\'t live without', '物质 vs 精神（对比）'],
+    '2027-02-04': ['Internet / social media', 'a person you enjoy working with', '团队合作（年轻 vs 长辈）'],
+    '2027-02-05': ['Gifts（+ 高频快问快答）', 'a goal you want to achieve', '综合回顾，不练难题']
+  };
+
   // ---------- 任务模板 ----------
   var SPEAK = {id:'speak', label:'口语训练 30 min（ChatGPT 陪练 + 录音）', sub:'Part 1 两个话题 → Part 2 一张卡（1 min 准备 + 2 min 说）→ Part 3 追问 2–3 个'};
   var SPEAK_REVIEW = {id:'speak-review', label:'口语当日复盘 15 min', sub:'回听：记 3 个卡顿/错误 + 3 个好表达；挑最差 1 题重录 1 遍'};
@@ -690,6 +728,27 @@ input[type=number]{width:90px}
         planEl.innerHTML = '<div class="plan-main">考试已结束 🎉</div><div class="plan-note">辛苦啦！可以清空记录迎接下一轮</div>';
       }else{
         planEl.innerHTML = '<div class="plan-main">灵活日</div><div class="plan-note">没有排定的套题，按下方任务清单执行</div>';
+      }
+    }
+
+    // 今日口语专题
+    var speakCard = document.getElementById('speak-topic-card');
+    var speakEl = document.getElementById('speak-topic');
+    var st = SPEAK_TOPICS[dk];
+    if(st){
+      speakCard.style.display = '';
+      speakEl.innerHTML = '<div class="plan-main">Part 1 话题：' + escapeHtml(st[0]) + '</div>'
+        + '<div class="plan-note">Part 2 卡片：' + escapeHtml(st[1]) + '</div>'
+        + '<div class="plan-note">Part 3 追问：' + escapeHtml(st[2]) + '</div>'
+        + '<div class="plan-note" style="margin-top:4px">发给 ChatGPT：今天练习：Part 1 话题「' + escapeHtml(st[0]) + '」+ Part 2 卡片「' + escapeHtml(st[1]) + '」</div>';
+    }else{
+      var _dow = parseDate(dk).getDay();
+      if((_dow === 6 || _dow === 0) && daysToExam() >= 0){
+        speakCard.style.display = '';
+        speakEl.innerHTML = '<div class="plan-main">周末复盘日 · 不练新题</div>'
+          + '<div class="plan-note">重录本周最差 2 张 Part 2 卡片 + 汇总表达库 + 周总结发 Claude</div>';
+      }else{
+        speakCard.style.display = 'none';
       }
     }
 
