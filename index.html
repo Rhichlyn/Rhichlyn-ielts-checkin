@@ -321,7 +321,7 @@ input[type=number]{width:90px}
           <input type="date" id="exam-date">
           <button class="btn primary" id="btn-save-exam">保存</button>
         </div>
-        <div class="muted" style="margin-top:8px">默认按 2027-02-06 排期。报名后改了日期，倒计时会立刻更新；真题排期表（05 文件）我可以帮你一起改。</div>
+        <div class="muted" style="margin-top:8px">考试日期目前顺延待定（报名后到这里改，倒计时立刻更新）；真题排期表（05 文件）我可以帮你一起改。</div>
       </div>
       <div class="card">
         <h2>数据备份</h2>
@@ -432,39 +432,49 @@ input[type=number]{width:90px}
 
   // ---------- 排期表（与 05_真题排期日历.md 一致） ----------
   var SCHEDULE = {
-    '2026-12-25': {book:'剑11', test:1, part:'听力摸底', note:'只做听力，严格计时 40 min，对答案记分'},
-    '2026-12-27': {book:'剑11', test:1, part:'阅读摸底', note:'只做阅读，严格计时 60 min，对答案记分'},
-    '2026-12-28': {book:'剑12', test:1},
-    '2026-12-29': {book:'剑12', test:2, note:'周二：听力 + 阅读连做 100 min'},
-    '2026-12-30': {book:'剑12', test:3},
-    '2026-12-31': {book:'剑12', test:4, note:'周四：L+R 连做（如跨年出行可顺延）'},
-    '2027-01-01': {book:'剑13', test:1, note:'元旦；如出行可挪到 1.3 补'},
-    '2027-01-04': {book:'剑13', test:2},
-    '2027-01-05': {book:'剑13', test:3, note:'周二：L+R 连做'},
-    '2027-01-06': {book:'剑13', test:4},
-    '2027-01-07': {book:'剑14', test:1, note:'周四：L+R 连做'},
-    '2027-01-08': {book:'剑14', test:2},
-    '2027-01-11': {book:'剑14', test:3},
-    '2027-01-12': {book:'剑14', test:4, note:'周二：L+R 连做'},
-    '2027-01-13': {book:'剑15', test:1},
-    '2027-01-14': {book:'剑15', test:2, note:'周四：L+R 连做'},
-    '2027-01-15': {book:'剑15', test:3},
-    '2027-01-18': {book:'剑15', test:4},
-    '2027-01-19': {book:'剑16', test:1, note:'周二：L+R 连做'},
-    '2027-01-20': {book:'剑16', test:2},
-    '2027-01-21': {book:'剑16', test:3, note:'周四：L+R 连做'},
-    '2027-01-22': {book:'剑16', test:4},
-    '2027-01-25': {book:'剑17', test:1},
-    '2027-01-26': {book:'剑17', test:2, note:'周二：L+R 连做'},
-    '2027-01-27': {book:'剑17', test:3},
-    '2027-01-28': {book:'剑17', test:4, note:'周四：L+R 连做'},
-    '2027-01-29': {book:'剑18', test:1, note:'第一次全真模考：9:00 开始，L+R 连做 100 min，当天不复盘'},
-    '2027-02-01': {book:'剑19', test:1, note:'全真模考：9:00 开始，当天不复盘'},
-    '2027-02-02': {text:'精复盘日 · 无新套题', note:'复盘 2.1 模考 + 口语 + 写作'},
-    '2027-02-03': {book:'剑18', test:2, note:'最后一次全真模考：9:00 开始，当天不复盘'},
-    '2027-02-04': {text:'精复盘 + 口语全真模拟 + 写作限时', note:'复盘 2.3 模考；写作 Task1+Task2 一次 60 min'},
-    '2027-02-05': {text:'考前保温 · 不做新题', note:'口语高频题 / 写作回看错误档案 / 阅读同义替换本；17:00 后不碰题，早睡'},
-    '2027-02-06': {text:'🎯 考试日', note:'带身份证/护照 + 准考证，提前到场，考完就放松'}
+    '2026-12-25': {book:'剑11', test:1, part:'听力摸底', note:'只做听力，严格计时 40 min，对答案记分（已完成 ✅）'},
+    '2026-12-27': {book:'剑11', test:1, part:'阅读摸底', note:'只做阅读，严格计时 60 min，对答案记分（如未做，1.4 前补）'},
+    '2026-12-30': {text:'🚄 山东出行 · 第 1 天', note:'不排真题；只做简单口语 + 睡前读书'},
+    '2026-12-31': {text:'🎆 山东出行 · 跨年', note:'不排真题；简单口语 + 读书，玩得开心'},
+    '2027-01-01': {text:'🌅 山东出行 · 元旦', note:'简单口语 + 读书'},
+    '2027-01-02': {text:'🎡 山东出行', note:'简单口语 + 读书'},
+    '2027-01-03': {text:'🚄 返程 / 休整', note:'简单口语 + 读书；明天 1.4 恢复真题'},
+    '2027-01-04': {book:'剑12', test:1, note:'真题恢复 Day1（从剑12 重新开始）'},
+    '2027-01-05': {book:'剑12', test:2, note:'周二：L+R 连做'},
+    '2027-01-06': {book:'剑12', test:3},
+    '2027-01-07': {book:'剑12', test:4, note:'周四：L+R 连做'},
+    '2027-01-08': {book:'剑13', test:1},
+    '2027-01-11': {book:'剑13', test:2},
+    '2027-01-12': {book:'剑13', test:3, note:'周二：L+R 连做'},
+    '2027-01-13': {book:'剑13', test:4},
+    '2027-01-14': {book:'剑14', test:1, note:'周四：L+R 连做'},
+    '2027-01-15': {book:'剑14', test:2},
+    '2027-01-18': {book:'剑14', test:3},
+    '2027-01-19': {book:'剑14', test:4, note:'周二：L+R 连做'},
+    '2027-01-20': {book:'剑15', test:1},
+    '2027-01-21': {book:'剑15', test:2, note:'周四：L+R 连做'},
+    '2027-01-22': {book:'剑15', test:3},
+    '2027-01-25': {book:'剑15', test:4},
+    '2027-01-26': {book:'剑16', test:1, note:'周二：L+R 连做'},
+    '2027-01-27': {book:'剑16', test:2},
+    '2027-01-28': {book:'剑16', test:3, note:'周四：L+R 连做'},
+    '2027-01-29': {book:'剑16', test:4},
+    '2027-02-01': {book:'剑17', test:1},
+    '2027-02-02': {book:'剑17', test:2, note:'周二：L+R 连做'},
+    '2027-02-03': {book:'剑17', test:3},
+    '2027-02-04': {book:'剑17', test:4, note:'周四：L+R 连做'},
+    '2027-02-05': {book:'剑18', test:1},
+    '2027-02-08': {book:'剑18', test:2},
+    '2027-02-09': {book:'剑18', test:3, note:'周二：L+R 连做'},
+    '2027-02-10': {book:'剑18', test:4},
+    '2027-02-11': {book:'剑19', test:1, note:'全真模考：9:00 开始，当天不复盘'},
+    '2027-02-12': {book:'剑19', test:2},
+    '2027-02-15': {book:'剑19', test:3},
+    '2027-02-16': {book:'剑19', test:4, note:'周二：L+R 连做'},
+    '2027-02-17': {book:'剑20', test:1},
+    '2027-02-18': {book:'剑20', test:2, note:'周四：L+R 连做'},
+    '2027-02-19': {book:'剑20', test:3},
+    '2027-02-22': {book:'剑20', test:4, note:'真题全刷完；之后待考试日期定了再排冲刺'}
   };
 
   // ---------- 口语每日专题（与《口语每日专题表》一致） ----------
@@ -542,28 +552,30 @@ input[type=number]{width:90px}
       {id:'weekly-review', label:'启动周复盘 15 min', sub:'摸底分数 / 错因 Top3 / 明天开始正式排期'},
       READ_BOOK
     ]},
-    '2027-02-02': { tasks: [
-      {id:'mock-review', label:'复盘 2.1 模考 60–90 min', sub:'听力错题重听 3 遍；阅读错题 + 同义替换，写进错题本'},
-      SPEAK, SPEAK_REVIEW, SPEAK_SUMMARY,
-      {id:'writing', label:'写作 40 min · Task 2', sub:'挑一道 Task 2 整篇 40 min 限时写'},
-      READ_BOOK, VOCAB
+    '2026-12-30': { rest:true, tasks: [
+      {id:'trip', label:'🚄 山东出行 · 不排真题', sub:'好好玩；只做简单口语 + 睡前读书'},
+      {id:'speak-light', label:'口语（简单）10–15 min', sub:'Part 1 一个话题，四步法，轻松说，不录音也行'},
+      READ_BOOK
     ]},
-    '2027-02-04': { tasks: [
-      {id:'mock-review', label:'复盘 2.3 模考 60–90 min', sub:'错题重听 / 同义替换；总结两次模考的错因 Top3'},
-      {id:'speak-mock', label:'口语全真模拟 1 次（12–14 min）', sub:'完整 Part 1–3，不中断；ChatGPT / 同学当考官'},
-      SPEAK_SUMMARY,
-      {id:'writing-timed', label:'写作限时 60 min（Task 1 + Task 2）', sub:'先 Task 2 40 min，再 Task 1 20 min'},
-      READ_BOOK, VOCAB
+    '2026-12-31': { rest:true, tasks: [
+      {id:'trip', label:'🎆 山东出行 · 跨年', sub:'不排真题；玩得开心'},
+      {id:'speak-light', label:'口语（简单）10–15 min', sub:'Part 1 一个话题'},
+      READ_BOOK
     ]},
-    '2027-02-05': { tasks: [
-      {id:'speak-final', label:'口语高频题 30 min', sub:'10 个 Part 1 快问快答 + 1 张 Part 2，保持流利'},
-      {id:'writing-final', label:'写作保温 20 min', sub:'回看错误档案 + 论点库，写 1 段主体段'},
-      {id:'lr-final', label:'听阅回看 45 min', sub:'同义替换本 + 错题本，不做新题'},
-      {id:'prep', label:'考前准备', sub:'证件、准考证、文具；确认考场路线；17:00 后不碰题，早睡'},
-      {id:'read-book', label:'读书 · The Happiness Trap 25 min', sub:'睡前放松读，别紧张'}
+    '2027-01-01': { rest:true, tasks: [
+      {id:'trip', label:'🌅 山东出行 · 元旦', sub:'简单口语 + 读书'},
+      {id:'speak-light', label:'口语（简单）10–15 min', sub:'Part 1 一个话题'},
+      READ_BOOK
     ]},
-    '2027-02-06': { tasks: [
-      {id:'exam', label:'雅思考试 🎯', sub:'带身份证/护照 + 准考证；提前到场；考完就放松，别对答案'}
+    '2027-01-02': { rest:true, tasks: [
+      {id:'trip', label:'🎡 山东出行', sub:'简单口语 + 读书'},
+      {id:'speak-light', label:'口语（简单）10–15 min', sub:'Part 1 一个话题'},
+      READ_BOOK
+    ]},
+    '2027-01-03': { rest:true, tasks: [
+      {id:'trip', label:'🚄 返程 / 休整', sub:'明天 1.4 恢复真题；今天轻量'},
+      {id:'speak-light', label:'口语（简单）10–15 min', sub:'Part 1 一个话题'},
+      READ_BOOK
     ]}
   };
 
@@ -620,8 +632,24 @@ input[type=number]{width:90px}
       {id:'r29c', t:'晚上 30–45 min 脚本修改'}
     ]},
     {date:'2026-12-30', items:[
-      {id:'r30a', t:'青岛-烟台脚本定稿 + 交稿 ✅'},
-      {id:'r30b', t:'雅思：口语 + 剑12 T3 + 写作'}
+      {id:'r30a', t:'🚄 出发去山东（青岛-烟台），出行第 1 天'},
+      {id:'r30b', t:'简单口语 10–15 min + 睡前读书 25 min'}
+    ]},
+    {date:'2026-12-31', items:[
+      {id:'r31a', t:'🎆 山东跨年，玩得开心'},
+      {id:'r31b', t:'简单口语 + 睡前读书'}
+    ]},
+    {date:'2027-01-01', items:[
+      {id:'r0101a', t:'🌅 山东出行 · 元旦'},
+      {id:'r0101b', t:'简单口语 + 睡前读书'}
+    ]},
+    {date:'2027-01-02', items:[
+      {id:'r0102a', t:'🎡 山东出行 · 拍照/素材'},
+      {id:'r0102b', t:'简单口语 + 睡前读书'}
+    ]},
+    {date:'2027-01-03', items:[
+      {id:'r0103a', t:'🚄 返程 / 休整'},
+      {id:'r0103b', t:'简单口语 + 睡前读书；明天恢复真题'}
     ]}
   ];
   var RECENT_BY_DATE = {};
@@ -641,9 +669,6 @@ input[type=number]{width:90px}
   });
   function isReserve(book, test){
     if(book === 11 && test >= 2) return true;
-    if(book === 18 && test >= 3) return true;
-    if(book === 19 && test >= 2) return true;
-    if(book === 20) return true;
     return false;
   }
   function paperKey(book, test){ return 'c' + book + '-t' + test; }
